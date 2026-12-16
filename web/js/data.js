@@ -25,22 +25,55 @@ async function getJSON(url, opts) {
   return d;
 }
 
+// The season this page is about: <meta name="calbot-season" content="2025">. Empty
+// means "whatever the newest run is".
+export function pageSeason() {
+  const s = document.querySelector('meta[name="calbot-season"]')?.content;
+  return s ? Number(s) : null;
+}
+
 export async function fetchLatest(base = dataBase()) {
   return getJSON(base + "latest.json", { cache: "no-cache" });
 }
 
-export async function load(base = dataBase()) {
+// The run for a season: latest.seasons names the newest run per season; older
+// outputs without it only have run_id, the newest run of any season.
+export function runFor(latest, season) {
+  return (season && latest.seasons?.[season]?.run_id) || latest.run_id;
+}
+
+export async function load(base = dataBase(), season = pageSeason()) {
   const latest = await fetchLatest(base);
-  const run = `${base}runs/${latest.run_id}/`;
-  const [odds, dist, log, events] = await Promise.all([
+  const runId = runFor(latest, season);
+  const run = `${base}runs/${runId}/`;
+  const sotdDate = season ? latest.seasons?.[season]?.season_of_the_day : null;
+  const [odds, dist, log, events, sotd] = await Promise.all([
     getJSON(run + "odds.json"),
     getJSON(run + "distribution.json"),
     getJSON(run + "season_log.json"),
     getJSON(base + "events.json", { cache: "no-cache" }),
+    sotdDate ? getJSON(run + "season_of_the_day.json") : null,
   ]);
+  if (season && odds.season !== season) {
+    throw new Error(`no ${season} run published yet (the newest run is for ${odds.season})`);
+  }
   const D = shape(latest, odds, dist, log, events);
+  D.runId = runId;
+  D.model = odds.model || null;
+  D.sotd = sotd;
   D.problems = check(D, odds, dist, log);
+  if (sotd) D.problems.push(...checkSotd(D, sotd));
   return D;
+}
+
+// The season of the day must belong to this run and add up.
+function checkSotd(D, s) {
+  const p = [];
+  if (s.run_id !== D.runId) p.push(`season of the day is from run ${s.run_id}, not ${D.runId}`);
+  if (s.games.length !== D.N) p.push(`season of the day has ${s.games.length} games, expected ${D.N}`);
+  const monthSum = s.months.reduce((a, m) => a + m.hr, 0);
+  if (monthSum !== s.total || s.games.at(-1)?.cum_hr !== s.total) p.push(`season of the day's months add to ${monthSum}, total says ${s.total}`);
+  return p;
 }
 
 // One entry per game state g = 0..N (g team games completed), so every chart
@@ -96,7 +129,7 @@ function shape(latest, odds, dist, log, events) {
 // Returns a list of problems; the page shows them if there are any.
 function check(D, odds, dist, log) {
   const p = [];
-  const ids = new Set([odds.run_id, dist.run_id, D.latest.run_id]);
+  const ids = new Set([odds.run_id, dist.run_id, D.runId]);
   if (ids.size !== 1) p.push(`run ids disagree: ${[...ids].join(", ")}`);
   if (log.games.length !== D.N) p.push(`season log has ${log.games.length} games, expected ${D.N}`);
   if (odds.history.length !== D.through + 1) p.push(`odds history has ${odds.history.length} states, expected ${D.through + 1}`);
