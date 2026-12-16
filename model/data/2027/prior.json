@@ -1,0 +1,7 @@
+{
+ "season": 2026,
+ "hr": 23,
+ "games_played": 126,
+ "team_games": 162,
+ "source": "https://statsapi.mlb.com/api/v1/people/663728/stats?stats=season&season=2026&group=hitting"
+}

@@ -1,0 +1,15 @@
+{
+  "season": 2027,
+  "player_id": 663728,
+  "team_id": 136,
+  "stat": "home_runs",
+  "rule": "closest_wins_ties_split",
+  "note": "Stand-in bettors and guesses for the 2027 preseason page. Replace with the group's real 2027 guesses (roadmap step 2).",
+  "bettors": [
+    { "name": "Dad", "guess": 27 },
+    { "name": "Tori", "guess": 33 },
+    { "name": "Big Mike", "guess": 38 },
+    { "name": "Nguyen", "guess": 44 },
+    { "name": "Me", "guess": 52 }
+  ]
+}

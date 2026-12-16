@@ -1,13 +1,14 @@
-"""The simulation model ("Lite"): a home-run rate and a playing-time share, both updated after every game.
+"""The simulation model: a home-run rate and a playing-time share, both updated after every game.
 
-For a game state (team games completed so far):
+The starting belief (a Belief, built in prior.py from recent seasons and the league rate,
+with settings picked by the backtest) says what he's likely to do per plate appearance and
+how often he'll play. For a game state (team games completed so far):
 
-- Home runs per game played ~ Gamma posterior. Prior mean is last season's rate
-  (HR / games played), worth PRIOR_RATE_WEIGHT games of evidence.
-- Share of team games he plays ~ Beta posterior. Prior mean is last season's share
-  (games played / team games), worth PRIOR_PLAY_WEIGHT team games of evidence.
-- Each simulation draws a rate and a share, then games left he plays ~ Binomial,
-  and home runs in them ~ Poisson(rate x games).
+- Home runs per plate appearance ~ Gamma posterior: prior mean x strength, plus his HR and PA so far.
+- Share of team games he plays ~ Beta posterior.
+- Plate appearances per game played: the prior's, updated with his games so far.
+- Each simulation draws a rate and a share, then games left he plays ~ Binomial, and home
+  runs in them ~ Poisson(rate x PA per game x games).
 
 This follows the prototype (web/prototype/build_data.py) with one change: the
 prototype treated every one of 162 games as a game he played. With the real log
@@ -15,23 +16,24 @@ we know he sat out 3, so the model now also accounts for days off.
 """
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
-PRIOR_RATE_WEIGHT = 150  # games, as in the prototype
-PRIOR_PLAY_WEIGHT = 162  # team games: one season
 DEFAULT_SIMULATIONS = 20_000
 
 
 @dataclass(frozen=True)
-class Prior:
-    rate: float  # HR per game played
-    play_share: float  # games played / team games
+class Belief:
+    """What the model believes before this season's games."""
 
-    @classmethod
-    def from_season(cls, prior: dict) -> "Prior":
-        return cls(rate=prior["hr"] / prior["games_played"], play_share=prior["games_played"] / prior["team_games"])
+    rate: float  # prior mean home runs per plate appearance
+    rate_strength: float  # plate appearances of evidence the prior rate is worth
+    share: float  # prior mean share of team games he plays
+    share_strength: float  # team games of evidence the share is worth
+    pa_per_game: float  # plate appearances per game played
+    ppg_strength: float  # games of evidence for pa_per_game
+    detail: dict = field(default_factory=dict, compare=False, hash=False)  # for odds.json's model block
 
 
 @dataclass(frozen=True)
@@ -40,6 +42,7 @@ class GameState:
     hr: int  # home runs so far
     games_played: int  # games he appeared in so far
     team_games: int  # games on the schedule
+    pa: int = 0  # plate appearances so far
 
     @property
     def remaining(self) -> int:
@@ -56,11 +59,12 @@ def game_states(season_log: dict, through_game: int | None = None) -> list[GameS
     if not 0 <= last <= n_final:
         raise ValueError(f"through_game must be between 0 and {n_final}, got {last}")
     states = [GameState(0, 0, 0, len(games))]
-    hr = gp = 0
+    hr = gp = pa = 0
     for g in games[:last]:
         hr += g["hr"]
         gp += g["played"]
-        states.append(GameState(g["team_game"], hr, gp, len(games)))
+        pa += g["pa"]
+        states.append(GameState(g["team_game"], hr, gp, len(games), pa))
     return states
 
 
@@ -69,20 +73,25 @@ def seed_for(season: int, through_game: int) -> int:
     return int.from_bytes(hashlib.sha256(f"{season}:{through_game}".encode()).digest()[:8], "big")
 
 
-def simulate(state: GameState, prior: Prior, n: int, rng: np.random.Generator) -> np.ndarray:
-    """Final season totals for n simulated seasons from this game state."""
-    a = prior.rate * PRIOR_RATE_WEIGHT + state.hr
-    b = PRIOR_RATE_WEIGHT + state.games_played
-    rate = rng.gamma(a, 1 / b, n)
-
+def posterior(state: GameState, belief: Belief) -> tuple[float, float, float, float, float]:
+    """(Gamma shape, Gamma rate) for HR per PA, (Beta a, Beta b) for the playing share,
+    and plate appearances per game played."""
+    a = belief.rate * belief.rate_strength + state.hr
+    b = belief.rate_strength + state.pa
     sat_out = state.through_game - state.games_played
-    share = rng.beta(
-        prior.play_share * PRIOR_PLAY_WEIGHT + state.games_played,
-        (1 - prior.play_share) * PRIOR_PLAY_WEIGHT + sat_out,
-        n,
-    )
+    sa = belief.share * belief.share_strength + state.games_played
+    sb = (1 - belief.share) * belief.share_strength + sat_out
+    ppg = (belief.pa_per_game * belief.ppg_strength + state.pa) / (belief.ppg_strength + state.games_played)
+    return a, b, sa, sb, ppg
+
+
+def simulate(state: GameState, belief: Belief, n: int, rng: np.random.Generator) -> np.ndarray:
+    """Final season totals for n simulated seasons from this game state."""
+    a, b, sa, sb, ppg = posterior(state, belief)
+    rate = rng.gamma(a, 1 / b, n)
+    share = rng.beta(sa, sb, n)
     games_left = rng.binomial(state.remaining, share)
-    return state.hr + rng.poisson(rate * games_left)
+    return state.hr + rng.poisson(rate * ppg * games_left)
 
 
 def percentiles(finals: np.ndarray) -> dict:

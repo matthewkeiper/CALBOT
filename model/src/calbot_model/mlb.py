@@ -23,3 +23,8 @@ def get_json(url: str, timeout: float = 30) -> dict:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.load(resp)
+
+
+def league_stats_url(season: int) -> str:
+    """Season hitting totals for every player (one row per player, traded players combined)."""
+    return f"{BASE}/stats?stats=season&group=hitting&season={season}&sportId=1&playerPool=ALL&limit=5000"

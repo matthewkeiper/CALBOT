@@ -9,8 +9,8 @@ from calbot_model import publish, run
 
 
 @pytest.fixture(scope="module")
-def full(log2025, prior2025, bet2025, records):
-    return run.compute(log2025, prior2025, bet2025, records, simulations=2000, run_id="2026-01-02T00-00-00Z")
+def full(log2025, belief2025, bet2025, records):
+    return run.compute(log2025, bet2025, records, belief2025, simulations=2000, run_id="2026-01-02T00-00-00Z")
 
 
 def test_one_event_per_home_run(full):
@@ -34,9 +34,9 @@ def test_event_keys_are_unique(full):
     assert max(Counter(e["key"] for e in full["events"]).values()) == 1
 
 
-def test_publish_layout_and_rerun(tmp_path, full, log2025, prior2025, bet2025, records, validate):
+def test_publish_layout_and_rerun(tmp_path, full, log2025, belief2025, bet2025, records, validate):
     # Publish part of the season, then the whole season: earlier events keep their ids.
-    part = run.compute(log2025, prior2025, bet2025, records, through_game=80, simulations=2000,
+    part = run.compute(log2025, bet2025, records, belief2025, through_game=80, simulations=2000,
                        run_id="2026-01-01T00-00-00Z")
     publish.publish(tmp_path, part)
     first = json.loads((tmp_path / "events.json").read_text())

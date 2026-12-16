@@ -44,3 +44,24 @@ def validate():
         assert not errors, errors[:5]
 
     return _validate
+
+
+@pytest.fixture(scope="session")
+def seasons():
+    from calbot_model import league
+
+    return league.load(MODEL / "data", range(2013, 2027))
+
+
+@pytest.fixture(scope="session")
+def settings():
+    from calbot_model import prior
+
+    return prior.Settings.from_config(read(MODEL / "config" / "models.json"))
+
+
+@pytest.fixture(scope="session")
+def belief2025(seasons, settings):
+    from calbot_model import prior
+
+    return prior.belief(663728, 2025, seasons, settings)
