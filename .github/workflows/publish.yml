@@ -26,8 +26,12 @@ jobs:
           python-version: "3.13"
       - name: Install model
         run: pip install -e ./model
-      - name: Run model
+      - name: Run model, 2025
         run: calbot-model run --season 2025 --out site-data
+      - name: Run model, 2027 with today's season of the day
+        run: calbot-model run --season 2027 --out site-data --season-of-the-day today   # 'today' is Pacific time
+      - name: Backtest report card
+        run: calbot-model backtest --out site-data
       - name: Commit outputs
         working-directory: site-data
         run: |

@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "calbot/season_of_the_day.schema.json",
+  "title": "season_of_the_day.json",
+  "description": "One simulated version of the rest of the season, seeded from the date, drawn from the same model as the run's odds. PLAN.md section 6.",
+  "type": "object",
+  "required": [
+    "schema",
+    "run_id",
+    "model_version",
+    "season",
+    "date",
+    "seed",
+    "data_hash",
+    "through_game",
+    "total",
+    "closest",
+    "rarity",
+    "months",
+    "games"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z$"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "season": {
+      "type": "integer"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "The day this season belongs to; the seed comes from it."
+    },
+    "seed": {
+      "type": "string",
+      "description": "Decimal string: first 8 bytes of SHA-256 of the date string, big-endian."
+    },
+    "data_hash": {
+      "type": "string",
+      "description": "The season log's data_hash the draw was made from."
+    },
+    "through_game": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Real games already played; the simulated part starts after this."
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Final home run total in this simulated season."
+    },
+    "closest": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Bettors whose guess is closest to total; more than one means they split the pot."
+    },
+    "rarity": {
+      "type": "object",
+      "required": [
+        "within_2",
+        "at_or_below"
+      ],
+      "properties": {
+        "within_2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of the run's simulations ending within two of total."
+        },
+        "at_or_below": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of the run's simulations ending at or below total."
+        }
+      },
+      "additionalProperties": false
+    },
+    "months": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "month",
+          "hr",
+          "cum_hr",
+          "games",
+          "played",
+          "notes"
+        ],
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}$"
+          },
+          "hr": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cum_hr": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "games": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "played": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Of note: multi-homer games, droughts, records passed. Plain sentences."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "games": {
+      "type": "array",
+      "description": "Every team game: real ones (simulated false), then simulated ones.",
+      "items": {
+        "type": "object",
+        "required": [
+          "team_game",
+          "date",
+          "opponent",
+          "simulated",
+          "played",
+          "hr",
+          "cum_hr"
+        ],
+        "properties": {
+          "team_game": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "opponent": {
+            "type": "string"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "played": {
+            "type": "boolean"
+          },
+          "hr": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cum_hr": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

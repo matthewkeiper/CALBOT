@@ -45,6 +45,7 @@ def build_season_log(
     game_log_url: str,
     schedule_url: str,
     fetched_at: str,
+    player_name: str | None = None,
 ) -> dict:
     log = [s for s in _splits(game_log) if s.get("gameType") == "R"]
     by_pk = {s["game"]["gamePk"]: s for s in log}
@@ -57,7 +58,7 @@ def build_season_log(
     if missing:
         raise ValueError(f"game log has games not on the team schedule: {missing}")
 
-    player_name = log[0]["player"]["fullName"] if log else str(player_id)
+    player_name = log[0]["player"]["fullName"] if log else (player_name or str(player_id))
     team_name = None
     games, cum, pg = [], 0, 0
     for i, g in enumerate(sched, 1):
@@ -118,6 +119,10 @@ def fetch(season: int, player_id: int, team_id: int) -> tuple[dict, dict]:
     """Fetch this season's log and last season's prior from the MLB API."""
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     gl_url, sc_url = mlb.game_log_url(player_id, season), mlb.schedule_url(team_id, season)
+    last_stats = mlb.get_json(mlb.season_stats_url(player_id, season - 1))
+    last_splits = _splits(last_stats)
+    # Before his first game, this season's log is empty; take his name from last season.
+    name = last_splits[0].get("player", {}).get("fullName") if last_splits else None
     log = build_season_log(
         season=season,
         player_id=player_id,
@@ -127,13 +132,14 @@ def fetch(season: int, player_id: int, team_id: int) -> tuple[dict, dict]:
         game_log_url=gl_url,
         schedule_url=sc_url,
         fetched_at=now,
+        player_name=name,
     )
     # The prior's playing-time share uses last season's schedule for the same team.
     # Fine for Cal; a player who changed teams would need his old team's schedule.
     prior = build_prior(
         season=season - 1,
         player_id=player_id,
-        season_stats=mlb.get_json(mlb.season_stats_url(player_id, season - 1)),
+        season_stats=last_stats,
         schedule=mlb.get_json(mlb.schedule_url(team_id, season - 1)),
     )
     return log, prior

@@ -2,15 +2,64 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "calbot/latest.schema.json",
   "title": "latest.json",
-  "description": "Pointer to the newest model run. Written last when publishing.",
+  "description": "Pointer to the newest model run, plus the newest run for each season. Written last when publishing.",
   "type": "object",
-  "required": ["schema", "run_id", "last_event_id", "model_version", "updated_at"],
+  "required": [
+    "schema",
+    "run_id",
+    "last_event_id",
+    "model_version",
+    "updated_at"
+  ],
   "properties": {
-    "schema": { "const": 1 },
-    "run_id": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z$" },
-    "last_event_id": { "type": "integer", "minimum": 0 },
-    "model_version": { "type": "string" },
-    "updated_at": { "type": "string", "format": "date-time" }
+    "schema": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z$"
+    },
+    "last_event_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "seasons": {
+      "type": "object",
+      "description": "Newest run for each season, keyed by season (e.g. \"2025\"). Lets a page about one season find its run after another season publishes. Optional, for older outputs.",
+      "patternProperties": {
+        "^[0-9]{4}$": {
+          "type": "object",
+          "required": [
+            "run_id",
+            "updated_at"
+          ],
+          "properties": {
+            "run_id": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z$"
+            },
+            "updated_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "season_of_the_day": {
+              "type": "string",
+              "format": "date",
+              "description": "Date of the season of the day in this run, if it has one."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
   },
   "additionalProperties": false
 }

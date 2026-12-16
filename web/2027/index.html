@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" class="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CALBOT: 2027 preseason</title>
+<meta name="description" content="The group chat's 2027 bets on Cal Raleigh's home runs, checked against the CALBOT model, plus a new simulated season every day.">
+<!-- Where the model's outputs live, relative to this page, and the season this page is about. -->
+<meta name="calbot-data" content="../data/">
+<meta name="calbot-season" content="2027">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=Big+Shoulders+Text:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/calbot.css">
+<link rel="stylesheet" href="../css/day.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script type="module" src="../js/preseason.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <a class="brand" href="../"><b>CALBOT</b><span>Cumulative Accounting of Long Balls, Over Time</span></a>
+    <nav aria-label="CALBOT pages">
+      <ol class="lineup">
+        <li><a href="../"><i>1</i>Sixty</a></li>
+        <li><a href="./" aria-current="page"><i>2</i>2027</a></li>
+      </ol>
+    </nav>
+  </header>
+  <div id="alerts"></div>
+
+  <div class="pre-hero">
+    <div>
+      <p class="kicker">Preseason, <span data-f="season">2027</span></p>
+      <h1 id="headline">The bets are in</h1>
+      <p class="dek" id="dek">Loading the model&rsquo;s latest run&hellip;</p>
+    </div>
+    <div class="range-box" aria-live="polite">
+      <p class="range" id="range">&nbsp;</p>
+      <p class="range-cap" id="rangeCap">home runs, the middle 90% of simulated seasons</p>
+      <p class="range-why" id="rangeWhy"></p>
+    </div>
+  </div>
+
+  <section id="bets" class="sheet">
+    <div class="sheet-head">
+      <h2>The bets, checked</h2>
+      <p>Closest guess to his final total takes the pot; ties split it. Each guess &ldquo;owns&rdquo; the totals closer to it than to anyone else&rsquo;s, so a friend&rsquo;s chance is how many simulated seasons land in their stretch.</p>
+    </div>
+    <table class="betcard" id="betcard">
+      <thead><tr><th>Guess</th><th>Wins if he hits</th><th class="num">Chance to win</th><th>The model&rsquo;s read</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section id="where" class="two">
+    <div class="prose">
+      <h2>Where the seasons land</h2>
+      <p>Each bar is a possible final total, sized by how often it came up in <span data-f="sims">20,000</span> simulated seasons and colored by whose guess would win there.</p>
+      <p id="whereRead"></p>
+      <form class="yours" id="yours">
+        <label for="guess">Your guess</label>
+        <input id="guess" name="guess" type="number" inputmode="numeric" min="0" max="80" step="1" placeholder="40">
+        <button type="submit">Check it</button>
+        <p class="yours-out" id="yoursOut" aria-live="polite">Add your own number to see how it would do against the group.</p>
+        <p class="note" id="yoursErr" role="alert"></p>
+      </form>
+    </div>
+    <div class="sb-panel"><p class="legend-note" id="histCap">Simulated final totals</p><div id="hist"></div></div>
+  </section>
+
+  <section id="sotd">
+    <div class="sotd-head">
+      <p class="kicker">Season of the day, <span id="sotdDate"></span></p>
+      <h2 id="sotdTitle">&nbsp;</h2>
+      <p class="dek" id="sotdSub"></p>
+    </div>
+    <div class="two sotd-body">
+      <div class="sb-panel"><p class="legend-note">Today&rsquo;s season, game by game, with the guesses ruled in</p><div id="path"></div></div>
+      <table class="months" id="months">
+        <thead><tr><th>Month</th><th class="num">HR</th><th class="num">Total</th><th>Of note</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" id="sotdMeta"></p>
+    <details id="sotdPast">
+      <summary>Earlier seasons of the day</summary>
+      <ul id="pastList"></ul>
+    </details>
+  </section>
+
+  <section id="report" class="sheet">
+    <div class="sheet-head">
+      <h2>The report card</h2>
+      <p id="reportDek">Before the model got a vote on 2027, it projected past seasons of the game&rsquo;s top home run hitters from before Opening Day, and we checked how it did.</p>
+    </div>
+    <table class="report" id="reportTable">
+      <thead><tr><th>How it did</th><th class="num">Seasons it was tuned on</th><th class="num">Seasons it never saw</th><th>An honest forecast</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="two report-figs">
+      <div class="sb-panel"><p class="legend-note">Where the real total landed inside each projection, in tenths. An honest forecast fills each tenth about equally (the dashed line).</p><div id="pit"></div></div>
+      <div class="prose">
+        <p id="reportRead"></p>
+        <p id="calRows"></p>
+        <p class="note" id="reportNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sb-two">
+    <div class="pencil">
+      <h2>What the model doesn&rsquo;t know</h2>
+      <ul>
+        <li><b>Why a season changed.</b> The model weighs seasons by how recent they are. It can&rsquo;t tell a real change from a fluke, or see an injury coming.</li>
+        <li><b>Who&rsquo;s pitching or where.</b> Every game is the same roll, against an ace or a call-up, in any park.</li>
+        <li><b>Health.</b> Days off come from how often he played last year, not from anyone&rsquo;s knees.</li>
+        <li><b>Streaks.</b> Each game is a fresh roll. If hot and cold spells are real, the model is a little too sure of itself.</li>
+      </ul>
+      <p class="pencil-sign">Next on the list: playing time that knows the difference between a day off and a season lost to injury.</p>
+    </div>
+    <div class="trust">
+      <h2>How the daily season works</h2>
+      <p><b>One draw, from the same model.</b> Each day&rsquo;s season comes from the same beliefs as the odds above, played one game at a time so it has a story to tell.</p>
+      <p><b>The date picks it.</b> The random seed is a hash of the date, so nobody can rerun the day until a fun season shows up, and anyone with the same version and data gets the same one.</p>
+      <p><b>Every day is kept.</b> Over the winter, the pile of daily totals should look like the model&rsquo;s distribution. If it doesn&rsquo;t, the draws aren&rsquo;t fair.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="prose">
+      <p><b>About the bet.</b> These names and 2027 guesses are stand-ins until the real group chat sends theirs.</p>
+      <p><b>About the model.</b> <span id="modelNote"></span> Once the season starts, this page becomes the live race and the daily season becomes &ldquo;a possible rest of the season.&rdquo;</p>
+      <p class="meta" id="meta"></p>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

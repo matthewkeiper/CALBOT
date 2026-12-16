@@ -1,0 +1,4 @@
+{
+  "note": "MLB-wide regular-season home run totals from reporting, checked against data/league/<season>.json.",
+  "league_hr": { "2017": 6105, "2019": 6776, "2020": 2304, "2021": 5944, "2023": 5868, "2024": 5453 }
+}

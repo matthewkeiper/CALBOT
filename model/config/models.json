@@ -1,0 +1,29 @@
+{
+  "note": "Written by calbot-model backtest --tune: the settings with the best mean log score on the training seasons. The test seasons are scored after, never used to choose.",
+  "tuned": {
+    "train_seasons": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2021,
+      2022
+    ],
+    "test_seasons": [
+      2023,
+      2024,
+      2025,
+      2026
+    ]
+  },
+  "weights": [
+    2,
+    1,
+    0
+  ],
+  "regression_pa": 600,
+  "rate_strength_pa": 200,
+  "share_strength": 1,
+  "availability": 0.9,
+  "ppg_strength": 81.0
+}

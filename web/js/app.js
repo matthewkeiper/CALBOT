@@ -1,7 +1,8 @@
 // CALBOT Web. Reads the model's outputs (see data.js) and draws the page.
 // One game slider drives every chart; the charts can be scrubbed directly too.
 
-import { load, fetchLatest, dataBase } from "./data.js";
+import { load, fetchLatest, runFor, dataBase } from "./data.js";
+import { aboutModel } from "./about.js";
 
 const d3 = window.d3;
 const HEX = ["#E5564A", "#2BA696", "#957BEA", "#6E9E33", "#3E8FDD"]; // bettor colors, fixed order
@@ -148,10 +149,10 @@ function hero() {
     }
     fan.attr("opacity", show ? 1 : 0);
     fanMid.attr("opacity", show ? 1 : 0);
-    // Numbers at the wedge's right edge: high end, median, low end of the simulated finishes.
+    // Numbers at the wedge's right edge: high end, middle, low end of the simulated finishes.
     const ends = !show ? [] : [
       { v: p95, k: "high", t: `${p95}` },
-      { v: p50, k: "mid", t: `${p50} median` },
+      { v: p50, k: "mid", t: `${p50}` },
       { v: p5, k: "low", t: `${p5}` },
     ].filter(d => d.k === "mid" || Math.abs(y(d.v) - y(p50)) >= 16);
     fanLab.selectAll("text").data(ends, d => d.k).join("text")
@@ -168,18 +169,14 @@ function hero() {
 // The sentence under the season chart: what the wedge says at this game.
 function heroRead(g) {
   const el = d3.select("#heroRead");
-  const { p5, p50, p95 } = D.pct[g];
+  const { p5, p95 } = D.pct[g];
   if (g >= D.N) {
     el.html(`The season is over: he finished with <b>${D.cum[g]}</b>.`);
     return;
   }
-  const when = g === 0 ? "Before Opening Day" : `After game ${g} (${dateAt(g)}), with ${D.cum[g]} so far`;
-  let s = `${when}, CALBOT&rsquo;s middle guess for his final total is <b>${p50}</b>. ` +
-    `Nine in ten of its ${D.simulations.toLocaleString("en-US")} simulated seasons end between <b>${p5}</b> and <b>${p95}</b>.`;
-  if (D.finalTotal != null) {
-    const f = D.finalTotal;
-    s += f > p95 ? ` He actually hit ${f}, above the whole range.` : f < p5 ? ` He actually hit ${f}, below the whole range.` : ` He actually hit ${f}, inside it.`;
-  }
+  const when = g === 0 ? "Before Opening Day" : `After game ${g} (${dateAt(g)}), ${D.cum[g]} so far`;
+  let s = `${when}. Nine in ten simulated seasons finish between <b>${p5}</b> and <b>${p95}</b>.`;
+  if (D.finalTotal != null) s += ` He hit ${D.finalTotal}.`;
   el.html(s);
 }
 
@@ -441,7 +438,7 @@ function watchForNewRuns() {
   const id = setInterval(async () => {
     try {
       const l = await fetchLatest();
-      if (l.run_id !== D.meta.run_id) {
+      if (runFor(l, D.season) !== D.meta.run_id) {
         clearInterval(id);
         const a = showAlert("New: the model has a newer run.", [], "banner");
         a.append("button").text("Load it").on("click", () => location.reload());
@@ -487,6 +484,7 @@ async function main() {
     showAlert("These numbers failed the page's checks, so treat them with suspicion:", D.problems);
   }
   window.CALBOT = D; // for checking the page against the source in the console
+  if (D.model) document.getElementById("modelAbout").textContent = aboutModel(D.model);
   G = D.through;
   fillText();
   hero();

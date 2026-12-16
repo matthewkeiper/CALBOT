@@ -4,34 +4,86 @@
   "title": "odds.json",
   "description": "Each bettor's chance to win and the 5th/50th/95th percentiles of the final total, now and after every earlier game.",
   "type": "object",
-  "required": ["schema", "run_id", "model_version", "generated_at", "season", "through_game", "hr", "simulations", "bet", "bettors", "percentiles", "history"],
+  "required": [
+    "schema",
+    "run_id",
+    "model_version",
+    "generated_at",
+    "season",
+    "through_game",
+    "hr",
+    "simulations",
+    "bet",
+    "bettors",
+    "percentiles",
+    "history"
+  ],
   "$defs": {
     "percentiles": {
       "type": "object",
-      "required": ["p5", "p50", "p95"],
+      "required": [
+        "p5",
+        "p50",
+        "p95"
+      ],
       "properties": {
-        "p5": { "type": "integer" },
-        "p50": { "type": "integer" },
-        "p95": { "type": "integer" }
+        "p5": {
+          "type": "integer"
+        },
+        "p50": {
+          "type": "integer"
+        },
+        "p95": {
+          "type": "integer"
+        }
       },
       "additionalProperties": false
     }
   },
   "properties": {
-    "schema": { "const": 1 },
-    "run_id": { "type": "string" },
-    "model_version": { "type": "string" },
-    "generated_at": { "type": "string", "format": "date-time" },
-    "season": { "type": "integer" },
-    "through_game": { "type": "integer", "minimum": 0, "description": "Team games completed in this game state." },
-    "hr": { "type": "integer", "minimum": 0, "description": "Home runs so far in this game state." },
-    "simulations": { "type": "integer", "minimum": 1 },
+    "schema": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "season": {
+      "type": "integer"
+    },
+    "through_game": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Team games completed in this game state."
+    },
+    "hr": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Home runs so far in this game state."
+    },
+    "simulations": {
+      "type": "integer",
+      "minimum": 1
+    },
     "bet": {
       "type": "object",
-      "required": ["stat", "rule"],
+      "required": [
+        "stat",
+        "rule"
+      ],
       "properties": {
-        "stat": { "const": "home_runs" },
-        "rule": { "const": "closest_wins_ties_split" }
+        "stat": {
+          "const": "home_runs"
+        },
+        "rule": {
+          "const": "closest_wins_ties_split"
+        }
       },
       "additionalProperties": false
     },
@@ -40,30 +92,184 @@
       "description": "In the bet config's fixed order. Colors follow the person, so the order never changes.",
       "items": {
         "type": "object",
-        "required": ["name", "guess", "win_prob"],
+        "required": [
+          "name",
+          "guess",
+          "win_prob"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "guess": { "type": "integer" },
-          "win_prob": { "type": "number", "minimum": 0, "maximum": 1 }
+          "name": {
+            "type": "string"
+          },
+          "guess": {
+            "type": "integer"
+          },
+          "win_prob": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
         },
         "additionalProperties": false
       }
     },
-    "percentiles": { "$ref": "#/$defs/percentiles" },
+    "percentiles": {
+      "$ref": "#/$defs/percentiles"
+    },
     "history": {
       "type": "array",
       "description": "One entry per game state from 0 through through_game. win_prob is aligned with bettors.",
       "items": {
         "type": "object",
-        "required": ["through_game", "hr", "win_prob", "percentiles"],
+        "required": [
+          "through_game",
+          "hr",
+          "win_prob",
+          "percentiles"
+        ],
         "properties": {
-          "through_game": { "type": "integer", "minimum": 0 },
-          "hr": { "type": "integer", "minimum": 0 },
-          "win_prob": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 } },
-          "percentiles": { "$ref": "#/$defs/percentiles" }
+          "through_game": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hr": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "win_prob": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "percentiles": {
+            "$ref": "#/$defs/percentiles"
+          }
         },
         "additionalProperties": false
       }
+    },
+    "model": {
+      "type": "object",
+      "description": "The model's starting belief for this season and the settings behind it, so pages can explain it without copying model code. Optional, for older outputs.",
+      "required": [
+        "rate_per_pa",
+        "rate_strength_pa",
+        "share",
+        "share_strength",
+        "pa_per_game",
+        "league_hr_per_pa",
+        "seasons",
+        "settings"
+      ],
+      "properties": {
+        "rate_per_pa": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Prior mean home runs per plate appearance."
+        },
+        "rate_strength_pa": {
+          "type": "number",
+          "description": "Plate appearances of evidence the prior rate is worth."
+        },
+        "share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Prior mean share of team games he plays."
+        },
+        "share_strength": {
+          "type": "number",
+          "description": "Team games of evidence the share is worth."
+        },
+        "pa_per_game": {
+          "type": "number",
+          "description": "Prior plate appearances per game played."
+        },
+        "league_hr_per_pa": {
+          "type": "number",
+          "description": "League home run rate the blend is pulled toward."
+        },
+        "seasons": {
+          "type": "array",
+          "description": "The seasons blended, newest first.",
+          "items": {
+            "type": "object",
+            "required": [
+              "season",
+              "weight",
+              "hr",
+              "pa",
+              "games_played",
+              "team_games",
+              "league_hr_per_pa"
+            ],
+            "properties": {
+              "season": {
+                "type": "integer"
+              },
+              "weight": {
+                "type": "number"
+              },
+              "hr": {
+                "type": "integer"
+              },
+              "pa": {
+                "type": "integer"
+              },
+              "games_played": {
+                "type": "integer"
+              },
+              "team_games": {
+                "type": "integer"
+              },
+              "league_hr_per_pa": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "settings": {
+          "type": "object",
+          "description": "From config/models.json, picked by the backtest.",
+          "required": [
+            "weights",
+            "regression_pa",
+            "rate_strength_pa",
+            "share_strength",
+            "availability",
+            "ppg_strength"
+          ],
+          "properties": {
+            "weights": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "regression_pa": {
+              "type": "number"
+            },
+            "rate_strength_pa": {
+              "type": "number"
+            },
+            "share_strength": {
+              "type": "number"
+            },
+            "availability": {
+              "type": "number"
+            },
+            "ppg_strength": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

@@ -7,6 +7,8 @@
 <meta name="description" content="Cal Raleigh's 2025 season, one home run at a time, and the group-chat bet on his final total.">
 <!-- Where the model's outputs live (latest.json, runs/, events.json). Relative to this page. -->
 <meta name="calbot-data" content="data/">
+<!-- The season this page draws; latest.json's seasons map finds its newest run. -->
+<meta name="calbot-season" content="2025">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=Big+Shoulders+Text:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
@@ -16,7 +18,15 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="mast"><b>CALBOT</b><span>Cumulative Accounting of Long Balls, Over Time</span></header>
+  <header class="mast">
+    <a class="brand" href="./"><b>CALBOT</b><span>Cumulative Accounting of Long Balls, Over Time</span></a>
+    <nav aria-label="CALBOT pages">
+      <ol class="lineup">
+        <li><a href="./" aria-current="page"><i>1</i>Sixty</a></li>
+        <li><a href="2027/"><i>2</i>2027</a></li>
+      </ol>
+    </nav>
+  </header>
   <div id="alerts"></div>
 
   <div class="hero">
@@ -30,16 +40,9 @@
     </div>
   </div>
 
-  <ul class="key" aria-label="How to read the season chart">
-    <li><svg width="26" height="12" aria-hidden="true"><path d="M1 10H9V6H17V2H25" fill="none" stroke="#FFD23F" stroke-width="3"/></svg>His home runs so far</li>
-    <li><svg width="26" height="12" aria-hidden="true"><path d="M1 6H25" stroke="#FFD23F" stroke-width="1.5" stroke-dasharray="3 4"/></svg>The model&rsquo;s median final total</li>
-    <li><svg width="26" height="12" aria-hidden="true"><path d="M1 6L25 1V11Z" fill="#FFD23F" fill-opacity=".2"/></svg>Middle 90% of simulated finishes</li>
-    <li><svg width="26" height="12" aria-hidden="true"><path d="M1 6H25" stroke="#FFD23F" stroke-opacity=".3" stroke-width="2"/></svg>What actually happened next</li>
-    <li><svg width="10" height="12" aria-hidden="true"><path d="M5 2V12" stroke="#7A9CA4" stroke-width="2"/></svg>A game he sat out</li>
-  </ul>
   <div class="chart-hero" id="hero"></div>
   <p class="hero-read" id="heroRead" aria-live="polite"></p>
-  <p class="note hero-note">The band isn&rsquo;t a standard deviation. It runs from the 5th to the 95th percentile of the simulated final totals, so one simulated season in twenty finishes above it and one in twenty below. The model only projects the final total; the straight wedge from the current game is a guide to the eye, and the numbers at its right edge are the model&rsquo;s.</p>
+  <p class="note hero-note">The shaded wedge holds 90% of the model&rsquo;s simulated finishes; the numbers at its edge are the high end, middle and low end.</p>
 
   <section id="bet">
     <div class="two">
@@ -95,7 +98,7 @@
     <div class="prose">
       <p><b style="color:var(--ink-2)">About the data.</b> Cal&rsquo;s game log and the Mariners&rsquo; schedule come from the <a id="srcLink" href="https://statsapi.mlb.com/">MLB Stats API</a>. The charts count Mariners games, so the three games he sat out (marked on the season chart) are on the axis too; &ldquo;his game&rdquo; in the table counts only games he played. Every number on this page is read from the CALBOT model&rsquo;s published outputs, and the page checks that they add up before drawing them.</p>
       <p><b style="color:var(--ink-2)">About the bet.</b> The names and guesses are stand-ins for the real group chat.</p>
-      <p><b style="color:var(--ink-2)">About the model.</b> This is the &ldquo;Lite&rdquo; model. Cal&rsquo;s home run rate per game starts from his previous season&rsquo;s rate, weighted like 150 games of evidence, and updates with every game he plays. His share of games played gets the same treatment, starting from the year before. Each simulation draws a rate and a share from those beliefs, then plays out the games left. Ties split the pot.</p>
+      <p><b style="color:var(--ink-2)">About the model.</b> <span id="modelAbout">Each simulation draws a home run rate and a share of games played, then plays out the games left.</span> Ties split the pot. The <a href="2027/#report">2027 page</a> has the backtest behind it.</p>
       <p class="meta" id="meta"></p>
     </div>
   </footer>

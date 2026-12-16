@@ -197,8 +197,24 @@ Check that Datawrapper's API on the owner's plan allows updating data, titles an
 
 ### Later
 
-- FLIPR-style versions with a toggle on every chart: **Lite** (season rate only), **Classic** (blended with preseason projections, regressed toward career rate), **Deluxe** (plus remaining schedule, ballparks, opposing pitchers and playing time).
+- ~~FLIPR-style versions with a toggle on every chart~~: dropped for simplicity (Dec 2026). There's one model, built as "Classic" below; a last-season-only "Lite" existed briefly and is in git history. Deluxe ideas (remaining schedule, ballparks, opposing pitchers) would be improvements to the one model.
 - Backtest and calibration: run the model on past seasons' home run leaders and plot predicted against actual.
+
+### Classic (Dec 2026)
+
+Lite starts each season from the one before it, which made the 2027 preseason median 23: it starts from 2026 (23 HR in 126 games) and has never heard of 2025's 60. Classic gives the whole track record a say. Same machinery as Lite (Gamma rate, Beta playing time, Poisson home runs, updated after every game); only the starting belief changes:
+
+- **Per plate appearance, not per game.** A season cut short by injury counts as less evidence, not a lower rate. The model turns the rate back into games with his blended PA per game.
+- **Blend the last three seasons, newest weighted most** (Marcel's 5/4/3 to start), for the home run rate and the playing-time share.
+- **Regress toward the league:** mix in some PA at that season's league home run rate, so one huge season can't carry the projection alone.
+- **How firm the belief is** (the prior's strength in PA) is its own setting, not the blended PA itself.
+- **Our own blend, not outside projections.** The original sketch said "blended with preseason projections"; Steamer or ZiPS numbers have unclear licensing and would be the one input we can't explain or reproduce. They could be a Deluxe input later.
+
+**Settings come from a backtest, not taste.** Project top home run hitters' seasons from the seasons before, with Lite and Classic. Players are chosen by the season *before* the one projected (top 100 by HR), so big outcome seasons aren't picked after the fact. Tune on 2016–2022 (2020 isn't a target), check on 2023–2026, score with the log score (a proper scoring rule) and report 50% and 90% interval coverage and median error. The frozen settings live in `model/config/models.json`; the backtest output feeds a calibration section on the site.
+
+**Result (model 0.2):** on held-out 2023–2026, this beat Lite clearly (log score −3.70 vs −4.08; Lite's 90% ranges caught only 72% of real totals) but was a bit too wide (97%). Classic became the default, and then **the only model** (0.3): one model is simpler to explain and maintain, and the backtest report card on the 2027 page shows how it does on its own. Weights 2/1/0 won narrowly; 5/4/3 did a little worse. Playing time needed a new `availability` setting (regulars play about 10% less the next season) and still wants a wider spread than a Beta gives well: a healthy-vs-hurt mixture is the next improvement.
+
+Later: aging (the API gives age), park, lineup spot.
 
 ## 8. CALBOT Web: page design
 
