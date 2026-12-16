@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "calbot/backtest.schema.json",
+  "title": "backtest.json",
+  "description": "How the model would have done projecting past seasons of top home run hitters. Written by calbot-model backtest.",
+  "type": "object",
+  "required": [
+    "schema",
+    "generated_at",
+    "model_version",
+    "selection",
+    "train_seasons",
+    "test_seasons",
+    "simulations",
+    "settings",
+    "train",
+    "test",
+    "rows"
+  ],
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "required": [
+        "n",
+        "log_score",
+        "cover_50",
+        "cover_90",
+        "median_error",
+        "pit"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer"
+        },
+        "log_score": {
+          "type": "number",
+          "description": "Mean log probability of the actual total; higher is better."
+        },
+        "cover_50": {
+          "type": "number"
+        },
+        "cover_90": {
+          "type": "number"
+        },
+        "median_error": {
+          "type": "number"
+        },
+        "pit": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Share of actual totals in each tenth of the projection; 0.1 each when calibrated."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "selection": {
+      "type": "string"
+    },
+    "train_seasons": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "test_seasons": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "simulations": {
+      "type": "integer"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "season",
+          "id",
+          "name",
+          "actual",
+          "split",
+          "p5",
+          "p50",
+          "p95"
+        ],
+        "properties": {
+          "season": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "actual": {
+            "type": "integer"
+          },
+          "split": {
+            "enum": [
+              "train",
+              "test"
+            ]
+          },
+          "p5": {
+            "type": "integer"
+          },
+          "p50": {
+            "type": "integer"
+          },
+          "p95": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "settings": {
+      "type": "object",
+      "description": "The model settings scored (config/models.json)."
+    },
+    "train": {
+      "$ref": "#/$defs/summary",
+      "description": "The seasons the settings were picked on."
+    },
+    "test": {
+      "$ref": "#/$defs/summary",
+      "description": "Held-out seasons the settings never saw."
+    }
+  },
+  "additionalProperties": false
+}
