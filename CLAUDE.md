@@ -10,7 +10,7 @@ One git repo, one folder per project. Each folder has its own `CLAUDE.md` with t
 
 | Folder | What it is | Language | State |
 |---|---|---|---|
-| `model/` | CALBOT Model: data collection, simulations, bet tracking, event detection; publishes outputs | Python | v0.1: real 2025 data, Lite model, outputs |
+| `model/` | CALBOT Model: data collection, simulations, bet tracking, event detection; publishes outputs | Python | v0.3: one backtested model, 2025 and 2027 |
 | `contract/` | The output contract every consumer reads (PLAN.md section 3) | JSON Schema | Placeholders |
 | `web/` | CALBOT Web: the interactive D3 site | HTML/CSS/JS + D3 | Reads model outputs (roadmap step 4 done) |
 | `whatsapp/` | CALBOT WhatsApp: the group-chat bot | Node | Working, deployed on Railway |
@@ -31,11 +31,10 @@ One git repo, one folder per project. Each folder has its own `CLAUDE.md` with t
 
 ## The model
 
-- A home-run rate per game with a Gamma prior from his 2024 rate (34 HR in 153 games), weighted as 150 games of evidence, updated after every game.
-- Each simulation draws a rate from the posterior, then plays out the remaining games as Poisson draws. 20,000 simulations per game state.
+- One model. Home runs per plate appearance, starting from a blend of recent seasons pulled toward the league rate, and a playing-time share from the same seasons; both update after every game. Its settings were picked by a backtest on past top home run hitters (PLAN.md section 7). An earlier last-season-only version ("Lite") was dropped for simplicity; it's in git history.
+- Each simulation draws a rate and a playing-time share from the posterior, then plays out the remaining games. 20,000 simulations per game state.
 - The bet: closest guess to the final total wins; ties split.
-- Lives in `model/` (v0.1), which also models days off. The prototype's copy (`web/prototype/build_data.py`) was removed with roadmap step 4; it's in git history.
-- Later idea: FLIPR-style Lite / Classic / Deluxe versions with a toggle on every chart.
+- Lives in `model/`. Deluxe (parks, pitchers, lineup) is later.
 
 ## Data: the prototype's was partly made up, the real log replaced it
 
